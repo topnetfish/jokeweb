@@ -12,6 +12,19 @@
       "img_count": 1,
       "has_gif": true,
       "create_time": "2026-02-04 17:48:20"
+    },
+    {
+      "id": "comic-002",
+      "title": "卖火车票的呢",
+      "topic": "反转排队",
+      "category": "生活",
+      "sub_topic": "",
+      "funny_example": "地铁站附近有个包子铺，生意很好，天天排队，旁边是一个火车票代售点。今天在那里排队买包子吃，快排到的时候，听见后面两个男的说：“晕，原来这里是包子铺，卖火车票的呢……啊，在那边！”",
+      "img": "img/comic-002-1.gif",
+      "html": "comics/comic-002.html",
+      "img_count": 1,
+      "has_gif": true,
+      "create_time": "2026-02-04 17:58:16"
     }
   ]
 }
