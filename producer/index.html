@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="AI 自动生成的趣味笑话漫画，每天更新，随机笑点，支持搜索和标签筛选。">
+
+    <title>笑点制造机 · AI 趣味笑话漫画</title>
+    
+    <!-- 预连接到统计服务，加速请求 -->
+    <link rel="preconnect" href="https://comic-hot-counter.zhouguangzheng.workers.dev">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        .search-bar{
+            margin:30px 0;
+            text-align:center;
+        }
+        #search-input{
+            width:60%;
+            padding:12px 18px;
+            border-radius:30px;
+            border:1px solid #ddd;
+            font-size:1.1rem;
+        }
+
+        .tag-filters{
+            margin-top:15px;
+            display:flex;
+            gap:10px;
+            justify-content:center;
+            flex-wrap:wrap;
+        }
+        .tag{
+            padding:6px 14px;
+            border-radius:20px;
+            background:#eee;
+            cursor:pointer;
+            font-size:.9rem;
+        }
+        .tag.active{
+            background:#667eea;
+            color:#fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .site-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .site-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+        
+        .site-stats {
+            background: rgba(255,255,255,0.15);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+        }
+   
+        .hero-actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cta-main {
+            background: #ffdd57;
+            color: #333;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 36px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            transition: all 0.25s ease;
+        }
+
+        .cta-main:hover {
+            transform: scale(1.05);
+        }
+
+        .cta-sub {
+            background: rgba(255, 255, 255, 0.705);
+            color: #ffffff;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-size: 1.05rem;
+            cursor: pointer;
+        }
+
+        .joke-feed {
+            margin: 40px 0;
+        }
+
+        .joke-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 180px;
+            font-size: 1.25rem;
+            line-height: 1.7;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .joke-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+            font-size: 1rem;
+        }
+
+        .joke-actions span {
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .stat-number {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        /* 分类导航 */
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 12px 28px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .category-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* 热门排行榜 */
+        .hot-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: "🔥";
+        }
+        
+        .hot-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .hot-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .hot-item:hover {
+            background: #edf0ff;
+            transform: translateX(5px);
+        }
+        
+        .hot-rank {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+        
+        .hot-content {
+            flex: 1;
+        }
+        
+        .hot-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .hot-meta {
+            font-size: 0.9rem;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .hot-views {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        /* 广告位 */
+        .ad-slot {
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+        }
+        
+        .ad-728x90 {
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ad-300x250 {
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .site-title {
+                font-size: 2rem;
+            }
+            
+            .category-nav {
+                gap: 10px;
+            }
+            
+            .category-btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .hot-section {
+                padding: 20px;
+            }
+        }
+
+        .latest-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+            gap:20px;
+            margin-bottom:40px;
+        }
+
+        .latest-card{
+            background:white;
+            border-radius:12px;
+            overflow:hidden;
+            text-decoration:none;
+            color:#333;
+            box-shadow:0 4px 16px rgba(0,0,0,0.08);
+            transition:.25s;
+        }
+
+        .latest-card:hover{
+            transform:translateY(-4px);
+            box-shadow:0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .latest-card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+        }
+
+        .latest-info{
+            padding:14px;
+        }
+
+        .latest-title{
+            font-weight:700;
+            margin-bottom:6px;
+        }
+
+        .latest-meta{
+            font-size:.85rem;
+            color:#777;
+        }
+
+
+        /* 左侧内容区 */
+        .left-content{
+            min-width:0;
+        }
+
+        /* 右侧侧边栏 */
+        .right-sidebar{
+            position:sticky;
+            top:20px;
+        }
+
+        /* 移动端自动变上下 */
+        @media (max-width: 900px){
+            .main-layout{
+                grid-template-columns: 1fr;
+            }
+            .right-sidebar{
+                position:static;
+            }
+        }
+
+        .ad-card{
+            background:linear-gradient(135deg,#fff7e6,#fff);
+            border:2px dashed #ffcc66;
+            border-radius:12px;
+            padding:20px;
+            text-align:center;
+            box-shadow:0 4px 18px rgba(0,0,0,.08);
+        }
+
+        .ad-card-title{
+            font-weight:700;
+            margin-bottom:8px;
+            color:#ff8800;
+        }
+
+        .ad-card-desc{
+            font-size:.9rem;
+            color:#666;
+            margin-bottom:12px;
+        }
+
+        .ad-card-btn{
+            background:#ff8800;
+            color:#fff;
+            padding:8px 18px;
+            border-radius:20px;
+            text-decoration:none;
+            font-weight:600;
+            display:inline-block;
+        }
+
+        .main-layout{
+            display:flex;
+            gap:30px;
+            align-items:flex-start;
+        }
+
+        .left-feed{
+            flex:3;
+        }
+
+        .right-sidebar{
+            flex:1;
+            position:sticky;
+            top:20px;
+        }
+
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1 class="site-title">笑点制造机</h1>
+            <div class="site-subtitle">AI 自动生成的趣味笑话漫画，每天更新，随机笑点，支持搜索和标签筛选。</div>
+            <div class="site-stats">
+                全站访问量：<span id="total-pv" class="stat-number">...</span> · 
+                访客数：<span id="total-uv" class="stat-number">...</span>
+            </div>
+
+        </div>
+        
+        <!-- 分类导航 -->
+        <div class="category-nav">
+            <div class="category-btn" data-cat="全部">全部</div>
+            <div class="category-btn" data-cat="生活">生活</div>
+            <div class="category-btn" data-cat="校园">校园</div>
+            <div class="category-btn" data-cat="职场">职场</div>
+            <div class="category-btn" data-cat="脑洞">脑洞</div>
+            <div class="category-btn" data-cat="节日">节日</div>
+            <div class="category-btn" data-cat="自由猫">自由猫</div>
+            <div class="category-btn" data-cat="男女">男女</div>
+        </div>
+
+        
+        <section class="search-bar">
+            <input id="search-input" placeholder="搜索笑点 / 场景 / 关键词..." />
+            <div id="tag-filters" class="tag-filters"></div>
+        </section>
+
+
+        <section class="main-layout">
+
+            <!-- 左侧：最新信息流 -->
+            <div class="left-feed">
+
+                <h2 class="section-title">😂 随机笑点</h2>
+                <div class="joke-card" id="joke-card">
+                    <div class="loading"></div> 点上面按钮，马上给你笑点
+                </div>
+
+                <!-- 最新漫画流 -->
+                <div id="latest-list" class="latest-grid"></div>
+                <div id="scroll-sentinel"></div>
+
+            </div>
+
+            <!-- 右侧：操作区 + 排行榜 -->
+            <div class="right-sidebar">
+
+                <!-- 随机按钮在右侧 -->
+                <div class="hero-actions">
+                    <button id="btn-random" class="cta-main">🎲 随机来一条笑点</button>
+                    <button id="btn-hot" class="cta-sub">🔥看大家最爱笑的</button>
+                </div>
+
+                <div class="hot-section">
+                    <h2 class="section-title">热门排行榜</h2>
+
+                    <div class="ad-slot ad-300x250">自由猫预留广告位（300×250）</div>
+
+                    <div class="hot-list" id="hot-comics-list">
+                        <div class="hot-item">
+                            <div class="loading"></div>加载中...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+    </div>
+    
+    <!-- 统计脚本 -->
+    <script>
+        // 优化统计加载策略
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. 延迟加载统计数据（先渲染页面）
+            //setTimeout(loadStats, 100);
+            window.addEventListener('load', loadStats);
+           
+        
+            // 2. 使用更高效的请求方式
+            function loadStats() {
+                // 并行请求统计数据和热门排行
+                Promise.all([
+                    fetchStats(),
+                    fetchHotComics()
+                ]).catch(error => {
+                    console.error('统计加载失败:', error);
+                    showError();
+                });
+            }
+            
+            // 获取全站统计
+            async function fetchStats() {
+                try {
+                    // 添加超时控制
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3000);
+                    
+                    const response = await fetch('https://comic-hot-counter.zhouguangzheng.workers.dev/stat', {
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            document.getElementById('total-pv').textContent = 
+                                data.data.pv.toLocaleString();
+                            document.getElementById('total-uv').textContent = 
+                                data.data.uv.toLocaleString();
+                        }
+                    }
+                } catch (error) {
+                    // 静默失败，不显示错误
+                    document.getElementById('total-pv').textContent = '--';
+                    document.getElementById('total-uv').textContent = '--';
+                }
+            }
+            
+            // 获取热门排行
+            async function fetchHotComics() {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3000);
+                    
+                    const response = await fetch('https://comic-hot-counter.zhouguangzheng.workers.dev/top', {
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) {
+                            renderHotComics(data.data);
+                        }
+                    }
+                } catch (error) {
+                    document.getElementById('hot-comics-list').innerHTML = 
+                        '<div class="hot-item">加载失败，请刷新页面</div>';
+                }
+            }
+            
+            // 渲染热门排行
+            function renderHotComics(comics) {
+                const hotList = document.getElementById('hot-comics-list');
+                
+                if (!comics || comics.length === 0) {
+                    hotList.innerHTML = '<div class="hot-item">暂无热门漫画</div>';
+                    return;
+                }
+                
+                hotList.innerHTML = comics.map((comic, index) => `
+                    <div class="hot-item">
+                        <div class="hot-rank">${index + 1}</div>
+                        <div class="hot-content">
+                            <a href="comics/${comic.id}.html" class="hot-title">
+                                漫画 ${comic.id}
+                            </a>
+                            <div class="hot-meta">
+                                <span class="hot-views">${comic.views} 阅读</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 显示错误
+            function showError() {
+                document.getElementById('total-pv').textContent = '--';
+                document.getElementById('total-uv').textContent = '--';
+                document.getElementById('hot-comics-list').innerHTML = 
+                    '<div class="hot-item">数据加载失败</div>';
+            }
+            
+            // 3. 页面可见时重新获取数据（当用户切换回页面时）
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    fetchStats().catch(() => {});
+                }
+            });
+        });
+    </script>
+    
+    <!-- 预加载图片，提高用户体验 -->
+    <img 
+        src="https://comic-hot-counter.zhouguangzheng.workers.dev/hit?id=index_page" 
+        width="1" 
+        height="1" 
+        style="display:none"
+        onload="console.log('统计加载完成')"
+        onerror="console.log('统计加载失败')"
+    />
+<script defer src="js/data.js"></script>
+<script defer src="js/search.js"></script>
+<script defer src="js/joke.js"></script>
+<script defer src="js/latest.js"></script>
+
+
+
+</body>
+</html>
